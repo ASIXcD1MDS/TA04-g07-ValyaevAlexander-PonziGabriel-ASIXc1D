@@ -1277,7 +1277,7 @@ def menu_interactivo(ruta_xml):
         elif accion == "JSON":
             from TA04_4_incidencies import exportar_json, RUTA_JSON
             try:
-                exportar_json(estado["res"]["validos"], RUTA_JSON)
+                exportar_json([registro_para_web(r) for r in processar(llegir_xml(ruta_xml))], RUTA_JSON)
             except (OSError, ValueError) as err:
                 print(f"Error JSON: {err}")
         elif accion == "RECARGAR":
@@ -1320,7 +1320,7 @@ def main():
             generar_web_local(ruta, demo=args.demo)
         elif args.json is not None:
             from TA04_4_incidencies import exportar_json, RUTA_JSON
-            exportar_json(procesar_xml(ruta)["validos"], args.json or RUTA_JSON, args.json_mode)
+            exportar_json([registro_para_web(r) for r in processar(llegir_xml(ruta))], args.json or RUTA_JSON, args.json_mode)
         elif args.menu or (not args.informe and sys.stdin.isatty() and sys.stdout.isatty()):
             menu_interactivo(ruta)
         else:

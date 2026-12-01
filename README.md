@@ -17,7 +17,7 @@
 **Alexander Valyaev · Gabriel Ponzi**  
 Institut Tecnològic de Barcelona · Academic year 2026–2027
 
-[🌐 Live web demo](https://asixcd1mds.github.io/TA04-g07-ValyaevAlexander-PonziGabriel-ASIXc1D/) · [🚀 Quick start](#quick-start) · [📂 Project structure](#project-structure) · [📦 Assignment deliverables](#assignment-deliverables)
+[🌐 Live web dashboard](https://asixcd1mds.github.io/TA04-g07-ValyaevAlexander-PonziGabriel-ASIXc1D/) · [🚀 Quick start](#quick-start) · [📂 Project structure](#project-structure) · [📦 Assignment deliverables](#assignment-deliverables)
 
 </div>
 
@@ -25,9 +25,9 @@ Institut Tecnològic de Barcelona · Academic year 2026–2027
 
 ## Overview
 
-TA04 is an IT and audiovisual incident management project that collects incident reports through Google Forms, stores them in Google Sheets, converts CSV records into XML, analyses the resulting data in Python, and exports valid incidents to JSON.
+TA04 is an IT and audiovisual incident management project that collects incident reports through Google Forms, stores them in Google Sheets, converts CSV records into XML, analyses the resulting data in Python, and exports validated records and discarded incidents to JSON.
 
-The project includes a colour-coded terminal interface and an optional interactive web dashboard. Both work from the XML data; the local web report is generated dynamically and can be opened without an Internet connection, a web server or additional Python packages.
+The project includes a colour-coded terminal interface and an optional interactive web dashboard. The dashboard reads XML and JSON directly over HTTP; the optional offline report can still be generated and opened without a server or additional Python packages.
 
 ## Data pipeline
 
@@ -42,7 +42,9 @@ flowchart LR
     F --> H[JSON export]
     E --> I[Integrated web generator]
     I --> J[Offline HTML report]
-    K[Public demo HTML] --> L[GitHub Pages]
+    E --> K[Static dashboard]
+    H --> K
+    K --> L[GitHub Pages]
     classDef source fill:#dbeafe,stroke:#2563eb,color:#172554
     classDef process fill:#fef3c7,stroke:#d97706,color:#451a03
     classDef output fill:#dcfce7,stroke:#16a34a,color:#052e16
@@ -141,7 +143,7 @@ python3 src/TA04_2_csv_to_xml.py
 # 3 — Launch the interactive terminal interface
 python3 src/TA04_3_procesar_xml.py
 
-# 4 — Export valid XML incidents into JSON
+# 4 — Export all XML incidents with validation status into JSON
 python3 src/TA04_4_incidencies.py
 ```
 
@@ -244,7 +246,7 @@ Back up existing JSON files before overwriting. If the CSV does not contain its 
 
 ## Interactive web dashboard
 
-[**Open the public demonstration →**](https://asixcd1mds.github.io/TA04-g07-ValyaevAlexander-PonziGabriel-ASIXc1D/)
+[**Open the public dashboard →**](https://asixcd1mds.github.io/TA04-g07-ValyaevAlexander-PonziGabriel-ASIXc1D/)
 
 The optional web interface provides interactive charts and filters, including:
 
@@ -259,6 +261,16 @@ The optional web interface provides interactive charts and filters, including:
 | Explorer | Search and inspect individual records |
 
 The dashboard supports language selection, filters, a theme switch and print/PDF functionality. Local and terminal processing retain their respective validation rules, so some counts may differ between the two views.
+
+### Dynamic mode (recommended)
+
+From the repository root, run `python -m http.server 8000 --bind 127.0.0.1` and open `http://localhost:8000/web/index.html`, or use VS Code Live Server with the repository root as the served folder. No custom backend is needed. The dashboard reads both files from `data/`: XML for original values and JSON for validated records. It matches them by ID, never counts the same incident twice, and shows an error if the files are missing or inconsistent. After converting an updated CSV to XML, regenerate the JSON and reload the page:
+
+```bash
+python src/TA04_4_incidencies.py --json-mode overwrite
+```
+
+Opening `web/index.html` directly using `file://` does not support fetch reliably; use the offline mode below if a server is not available. Append export remains available, but a dashboard snapshot requires matching XML and JSON (use overwrite for a refreshed snapshot).
 
 ### Offline mode
 
@@ -301,7 +313,7 @@ The public URL can be derived from the GitHub remote or configured with `--url-w
 
 ## GitHub Pages deployment
 
-The workflow at `.github/workflows/pages.yml` publishes the `web/` directory when changes are pushed to `main` or when manually triggered.
+The workflow publishes the static dashboard when changes are pushed to `main` or when manually triggered.
 
 ```mermaid
 flowchart LR
@@ -315,7 +327,7 @@ flowchart LR
 
 In GitHub, select **Settings → Pages → Build and deployment → Source → GitHub Actions**.
 
-The workflow publishes the existing public HTML demonstration. It deliberately does not regenerate the public report from the private XML. Changing the local XML updates the local report on regeneration, not the public demonstration.
+To publish the XML and JSON on GitHub Pages, first ensure they are synthetic or appropriately anonymised and authorised for public release. Then set the repository Actions variable `PUBLIC_DATA_APPROVED` to `true` (Settings → Secrets and variables → Actions → Variables), and rerun the workflow. Without that approval the dashboard is deployed without the data and displays a load error. Refresh the JSON and commit both matching data files before deployment. This does not make files already tracked in the repository private.
 
 ## File naming and privacy
 

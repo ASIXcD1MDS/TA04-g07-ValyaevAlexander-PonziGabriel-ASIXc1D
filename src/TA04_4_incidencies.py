@@ -527,9 +527,10 @@ def main():
     parser.add_argument("--json-mode", choices=["overwrite", "append"], help="Modo explícito opcional; sin él se pregunta si existe")
     args = parser.parse_args()
     try:
-        res = procesar_xml(localizar_xml(args.fitxer or args.xml))
-        print(f"Leídas: {res['total_leidos']} | válidas: {len(res['validos'])}")
-        exportar_json(res["validos"], args.json, args.json_mode)
+        from TA04_3_procesar_xml import llegir_xml, processar, registro_para_web
+        registros = [registro_para_web(r) for r in processar(llegir_xml(localizar_xml(args.fitxer or args.xml)))]
+        print(f"Leídas: {len(registros)} | válidas: {sum(r['valida'] for r in registros)}")
+        exportar_json(registros, args.json, args.json_mode)
         return 0
     except (OSError, ET.ParseError, ValueError) as err:
         print(f"Error: {err}", file=sys.stderr)
