@@ -34,7 +34,11 @@ import sys
 import unicodedata
 import warnings
 import webbrowser
+import tempfile
+from pathlib import Path
 import xml.etree.ElementTree as ET
+
+ROOT = Path(__file__).resolve().parents[1]
 
 CAMPS = [
     "marca_temporal", "data_de_la_incidencia", "usuari_afectat", "departament",
@@ -848,13 +852,45 @@ def _per_json(r):
     }
 
 
-def exportar_json(registres, ruta):
-    with open(ruta, "w", encoding="utf-8") as f:
-        json.dump([_per_json(r) for r in registres], f, ensure_ascii=False, indent=1)
-    return ruta
+def exportar_json(registres, ruta, mode=None):
+    """Exportació atòmica; si existeix, demana sobreescriure o afegir per ID."""
+    ruta = Path(ruta)
+    nous = [_per_json(r) for r in registres]
+    if ruta.exists() and mode is None:
+        resposta = preguntar("El JSON ja existeix. [S] Sobreescriure / [A] Afegir / [C] Cancel·lar:")
+        mode = {"s": "overwrite", "a": "append"}.get((resposta or "").lower())
+        if mode is None:
+            print("Exportació cancel·lada; el fitxer no s'ha modificat.")
+            return None
+    anteriors = []
+    if ruta.exists() and mode == "append":
+        with ruta.open(encoding="utf-8") as f:
+            anteriors = json.load(f)
+        if not isinstance(anteriors, list) or any(not isinstance(r, dict) or "id" not in r for r in anteriors):
+            raise ValueError("El JSON existent no és una llista de registres amb ID.")
+    if mode not in (None, "overwrite", "append"):
+        raise ValueError("Mode d'exportació desconegut")
+    resultat = list(anteriors)
+    vistos = {str(r["id"]) for r in anteriors}
+    for r in nous:
+        if str(r["id"]) not in vistos:
+            resultat.append(r)
+            vistos.add(str(r["id"]))
+    ruta.parent.mkdir(parents=True, exist_ok=True)
+    tmp = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=ruta.parent, delete=False) as f:
+            tmp = Path(f.name)
+            json.dump(resultat, f, ensure_ascii=False, indent=1)
+            f.write("\n")
+        os.replace(tmp, ruta)
+    finally:
+        if tmp is not None and tmp.exists():
+            tmp.unlink()
+    return str(ruta)
 
 
-def exportar_web(registres, ruta_html):
+def exportar_web(registres, ruta_html, demo=False):
     # Escapar "</" perquè cap dada pugui tancar l'etiqueta <script>
     blob = json.dumps([_per_json(r) for r in registres], ensure_ascii=False).replace("</", "<\\/")
     plantilla_ruta = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "web", "plantilla.html")
@@ -865,12 +901,25 @@ def exportar_web(registres, ruta_html):
     with open(ruta_html, "w", encoding="utf-8") as f:
         noms = {pid: {k: v[k] for k in ("ca", "es", "en")} for pid, v in PROBLEMES.items()}
         f.write(plantilla.replace("/*__DADES__*/[]", blob)
-                .replace("/*__PROBLEMES__*/{}", json.dumps(noms, ensure_ascii=False)))
+                .replace("/*__PROBLEMES__*/{}", json.dumps(noms, ensure_ascii=False))
+                .replace("/*__DEMO__*/false", "true" if demo else "false"))
     return ruta_html
 
 
+def generar_web(registres, demo=False):
+    # Private reports are deliberately separated from GitHub Pages.
+    carpeta = ROOT / ("web" if demo else "local-web")
+    carpeta.mkdir(parents=True, exist_ok=True)
+    if not demo:
+        shutil.copyfile(ROOT / "web/style.css", carpeta / "style.css")
+    for nom in ("index.html", "informe.html"):
+        exportar_web(registres, carpeta / nom, demo=demo)
+    print(f"Panell generat: {carpeta / 'index.html'}")
+    return carpeta / "informe.html"
+
+
 def obrir_web(registres):
-    ruta = os.path.abspath(exportar_web(registres, "web/informe.html"))
+    ruta = os.path.abspath(generar_web(registres))
     print(f"{C.VERD}Panell web generat:{C.R} {ruta}")
     try:
         webbrowser.open("file://" + ruta)
@@ -986,9 +1035,13 @@ def menu(registres):
                     print(f"  {C.VERM}#{r['id']:>5}{C.R}  {'; '.join(r['errors'])}")
             pausa()
         elif op == "12":
-            a = exportar_csv(sel, "data/incidencies_netes.csv")
-            b = exportar_json(sel, "data/incidencies_netes.json")
-            print(f"  {C.VERD}Exportat:{C.R} {os.path.abspath(a)}\n  {C.VERD}Exportat:{C.R} {os.path.abspath(b)}")
+            a = exportar_csv(sel, ROOT / "data/incidencies_netes.csv")
+            try:
+                b = exportar_json(sel, ROOT / "data/incidencies.json")
+                print(f"  {C.VERD}Exportat:{C.R} {a}")
+                if b: print(f"  {C.VERD}Exportat:{C.R} {b}")
+            except (OSError, ValueError) as e:
+                print(f"Error JSON: {e}")
             pausa()
         elif op == "13":
             obrir_web(registres)
@@ -1012,7 +1065,10 @@ def main():
     ap.add_argument("--id", help="mostrar una sola incidència")
     ap.add_argument("--descartades", action="store_true", help="llistar tots els registres descartats i el motiu")
     ap.add_argument("--csv", metavar="FITXER", help="exportar les dades netes a CSV")
-    ap.add_argument("--json", metavar="FITXER", help="exportar les dades netes a JSON")
+    ap.add_argument("--json", metavar="FITXER", help="exportar a JSON")
+    ap.add_argument("--json-mode", choices=["overwrite", "append"], help="mode explícit per automatitzar l’exportació")
+    ap.add_argument("--generate-web", action="store_true", help="regenerar els dos HTML sense obrir el navegador")
+    ap.add_argument("--demo", action="store_true", help="marcar la web com a demostració sintètica")
     ap.add_argument("--web", action="store_true", help="generar el panell web informe.html i obrir-lo")
     ap.add_argument("--sense-colors", action="store_true", help="sortida sense colors ANSI")
     args = ap.parse_args()
@@ -1022,7 +1078,12 @@ def main():
     if os.name == "nt":
         os.system("")            # activa els colors ANSI a la consola de Windows
 
-    ruta = args.fitxer or args.fitxer_pos or ("data/incidencies.xml" if os.path.exists("data/incidencies.xml") else "data/Incidencies.xml")
+    ruta = args.fitxer or args.fitxer_pos or (ROOT / "data/incidencies.xml")
+    if not args.fitxer and not args.fitxer_pos and not ruta.exists():
+        ruta = ROOT / "demo/incidencies.xml"
+    # Only the bundled synthetic fixture may be marked and written as public demo.
+    if args.demo and Path(ruta).resolve() != (ROOT / "demo/incidencies.xml").resolve():
+        ap.error("--demo només es pot utilitzar amb demo/incidencies.xml")
     if not os.path.exists(ruta):
         sys.exit(f"No trobo el fitxer {ruta}. Indica'l amb -f RUTA.")
 
@@ -1038,13 +1099,19 @@ def main():
     if args.csv:
         print(f"Exportat: {exportar_csv(seleccio, args.csv)}")
     if args.json:
-        print(f"Exportat: {exportar_json(seleccio, args.json)}")
+        try:
+            resultat = exportar_json(seleccio, args.json, args.json_mode)
+            if resultat: print(f"Exportat: {resultat}")
+        except (OSError, ValueError) as e:
+            sys.exit(f"Error JSON: {e}")
+    if args.generate_web:
+        generar_web(registres, demo=args.demo)
     if args.web:
         obrir_web(registres)
     if args.id:
         r = next((r for r in registres if r["id"] == args.id), None)
         mostrar_incidencia(r) if r else print(f"No existeix la incidència #{args.id}.")
-    if args.csv or args.json or args.web or args.id:
+    if args.csv or args.json or args.web or args.id or args.generate_web:
         return
 
     # Sense cap opció i en un terminal: menú interactiu
