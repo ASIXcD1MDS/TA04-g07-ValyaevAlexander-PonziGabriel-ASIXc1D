@@ -179,10 +179,10 @@ The terminal interface analyses the XML and displays statistics with formatted t
 │  07  Top locations                                       │
 │  08  Recurrent equipment incidents                       │
 │  09  Monthly trends                                      │
-│  10  Technician workload                                │
+│  10  Technician workload                                 │
 │  11  Reload XML data                                     │
 │  12  Website QR code                                     │
-│  13  Open public website (local fallback)                 │
+│  13  Open public website (local fallback)                │
 │  14  Export to JSON                                      │
 │  15  Open offline web report                             │
 │  00  Exit                                                │
@@ -332,19 +332,6 @@ The public project must contain only synthetic or appropriately anonymised data.
 `.gitignore` is not a substitute for removing sensitive files already tracked or published in Git history. Check the contents of the public repository and its history before publishing.
 
 The actual number of records and statistical results are available through the program and are not fixed in this README.
-
-## Submission checklist
-
-- [ ] Google Forms and Google Sheets evidence.
-- [ ] `incidencies.csv` with the collected data.
-- [ ] `TA04_2_csv_to_xml.py` and `incidencies.xml`.
-- [ ] `TA04_2_1_arbre_xml.png`.
-- [ ] `TA04_3_procesar_xml.py` and its shared exercise 4 dependency.
-- [ ] `TA04_4_incidencies.py` and `incidencies.json`.
-- [ ] Screenshots including the student's username or profile picture.
-- [ ] Presentation material (maximum four minutes).
-- [ ] Complete project ZIP: `TA04-g07-ValyaevAlexander-PonziGabriel-ASIXc1D.zip`.
-- [ ] Private Classroom comment with group and member names.
 
 ---
 
