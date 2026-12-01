@@ -1,43 +1,345 @@
-# TA04 – Programació i Llenguatges de Marques
+<div align="center">
 
-Grup 07 · ASIXc1D · Alexander Valyaev i Gabriel Ponzi
+# 🛠️ TA04 — IT Incident Management & Analytics
 
-## Exercicis
+### Programming and Markup Languages · ASIXc1D · Group 07
 
-| Exercici | Fitxers |
-|---|---|
-| 1 | Google Forms i Sheets; `src/TA04_1_descargar_csv.py`; `data/TA04_1_incidencies.csv` |
-| 2 | `src/TA04_2_csv_to_xml.py`; `data/TA04_2_incidencies.xml`; `TA04_2_1_arbre_xml.png` |
-| 3 | `src/TA04_3_procesar_xml.py` (importa funcions de l'exercici 4); web opcional |
-| 4 | `src/TA04_4_incidencies.py`; `data/TA04_4_incidencies.json` |
-| 5 | ZIP, captures, material i presentació oral (màxim 4 minuts) |
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+![XML](https://img.shields.io/badge/XML-Data%20Processing-E34F26?style=for-the-badge)
+![JSON](https://img.shields.io/badge/JSON-Data%20Exchange-333333?style=for-the-badge&logo=json)
+![HTML5](https://img.shields.io/badge/HTML5-Interactive%20Web-E34F26?style=for-the-badge&logo=html5&logoColor=white)
+![CSS](https://img.shields.io/badge/CSS-Responsive%20UI-1572B6?style=for-the-badge&logo=css&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-Analytics-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![Offline](https://img.shields.io/badge/Offline-Supported-2EA44F?style=for-the-badge)
 
-## Execució
+[![Deploy web to GitHub Pages](https://github.com/ASIXcD1MDS/TA04-g07-ValyaevAlexander-PonziGabriel-ASIXc1D/actions/workflows/pages.yml/badge.svg)](https://github.com/ASIXcD1MDS/TA04-g07-ValyaevAlexander-PonziGabriel-ASIXc1D/actions/workflows/pages.yml)
 
-Python 3.10+; Bash (Linux/macOS o Git Bash/WSL en Windows). Els exercicis 2–4 no requereixen paquets externs, excepte QR opcional. Si falten dependències externes, els auxiliars utilitzen `startup.sh` i un entorn virtual.
+**Alexander Valyaev · Gabriel Ponzi**  
+Institut Tecnològic de Barcelona · Academic year 2026–2027
+
+[🌐 Live web demo](https://asixcd1mds.github.io/TA04-g07-ValyaevAlexander-PonziGabriel-ASIXc1D/) · [🚀 Quick start](#quick-start) · [📂 Project structure](#project-structure) · [📦 Assignment deliverables](#assignment-deliverables)
+
+</div>
+
+---
+
+## Overview
+
+TA04 is an IT and audiovisual incident management project that collects incident reports through Google Forms, stores them in Google Sheets, converts CSV records into XML, analyses the resulting data in Python, and exports valid incidents to JSON.
+
+The project includes a colour-coded terminal interface and an optional interactive web dashboard. Both work from the XML data; the local web report is generated dynamically and can be opened without an Internet connection, a web server or additional Python packages.
+
+## Data pipeline
+
+```mermaid
+flowchart LR
+    A[Google Forms] --> B[Google Sheets]
+    B --> C[CSV]
+    C --> D[Python CSV to XML]
+    D --> E[XML]
+    E --> F[Validation and processing]
+    F --> G[Terminal statistics]
+    F --> H[JSON export]
+    E --> I[Integrated web generator]
+    I --> J[Offline HTML report]
+    K[Public demo HTML] --> L[GitHub Pages]
+    classDef source fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef process fill:#fef3c7,stroke:#d97706,color:#451a03
+    classDef output fill:#dcfce7,stroke:#16a34a,color:#052e16
+    class A,B,C,E source
+    class D,F,I process
+    class G,H,J,K,L output
+```
+
+## Assignment deliverables
+
+| Task | Objective | Main files / evidence |
+| :--: | --- | --- |
+| **01** | Collect at least 10 fields per incident using Google Forms and Google Sheets | `TA04_1_descargar_csv.py`, `TA04_1_incidencies.csv`, form and spreadsheet evidence |
+| **02** | Convert CSV to XML and document the XML tree | `TA04_2_csv_to_xml.py`, `TA04_2_incidencies.xml`, `TA04_2_1_arbre_xml.png` |
+| **03** | Validate and analyse XML; display meaningful statistics | `TA04_3_procesar_xml.py`, terminal evidence; optional web interface |
+| **04** | Create, overwrite or append to JSON without duplicate IDs | `TA04_4_incidencies.py`, `TA04_4_incidencies.json` |
+| **05** | Submit the project and present the results | Full project ZIP, individual files, screenshots and presentation material |
+
+> The assignment specifies the exact submission names `incidencies.csv`, `incidencies.xml` and `incidencies.json`. The repository uses task prefixes for internal organisation; submit copies with the exact required names in Classroom. The oral presentation is limited to four minutes.
+
+## Project structure
+
+```text
+TA04-g07-ValyaevAlexander-PonziGabriel-ASIXc1D/
+├── .github/
+│   └── workflows/
+│       └── pages.yml
+├── data/
+│   ├── TA04_1_incidencies.csv
+│   ├── TA04_2_incidencies.xml
+│   └── TA04_4_incidencies.json
+├── src/
+│   ├── TA04_1_descargar_csv.py
+│   ├── TA04_1_1_forms.py
+│   ├── TA04_2_csv_to_xml.py
+│   ├── TA04_3_procesar_xml.py
+│   ├── TA04_4_incidencies.py
+│   └── check_dependencies.py
+├── web/
+│   ├── index.html
+│   ├── TA04_3_2_plantilla.html
+│   └── TA04_3_3_style.css
+├── TA04_2_1_arbre_xml.png
+├── .gitignore
+├── README.md
+├── requirements.txt
+└── startup.sh
+```
+
+`local-web/` and `.venv/` are generated when needed and are not part of the source tree. No separate dashboard Python script or dashboard JSON file is required.
+
+## XML structure
+
+The XML document uses a root element containing repeated incident elements. Each incident has an ID and its associated fields.
+
+<div align="center">
+  <img src="TA04_2_1_arbre_xml.png" alt="XML incident tree diagram" width="850">
+</div>
+
+## Quick start
+
+### Requirements
+
+- Python 3.10 or later.
+- Bash for `startup.sh` (Linux, macOS, or Git Bash / WSL on Windows).
+- A browser for the optional web report.
+- Internet access only for downloading data, installing missing external dependencies, or visiting the public website.
+
+The CSV-to-XML converter, terminal analysis, JSON export and offline web generator use the Python standard library. The optional QR feature uses `qrcode`; the download and form utilities may require external packages listed in `requirements.txt`.
 
 ```bash
+git clone https://github.com/ASIXcD1MDS/TA04-g07-ValyaevAlexander-PonziGabriel-ASIXc1D.git
+cd TA04-g07-ValyaevAlexander-PonziGabriel-ASIXc1D
 bash startup.sh setup
+```
+
+To prepare all optional dependencies when connected to the Internet:
+
+```bash
+bash startup.sh setup --all
+```
+
+Missing dependencies are handled through the dependency checker and startup script using a virtual environment when necessary. Do not install packages globally just to run the core exercises.
+
+### Run the exercises
+
+Run these commands from the repository root. Use `python` instead of `python3` if that is the Python command on your system.
+
+```bash
+# 1 — Download CSV from the configured Google Sheet (Internet required)
 python3 src/TA04_1_descargar_csv.py
+
+# 2 — Convert CSV into XML
 python3 src/TA04_2_csv_to_xml.py
+
+# 3 — Launch the interactive terminal interface
 python3 src/TA04_3_procesar_xml.py
+
+# 4 — Export valid XML incidents into JSON
 python3 src/TA04_4_incidencies.py
 ```
 
-L'exercici 3 mostra un menú en una terminal interactiva; `--informe` mostra totes les estadístiques. L'opció 14 exporta JSON. L'exercici 4 s'executa sense menú general, i pregunta si cal sobreescriure, afegir sense repetir ID o cancel·lar si el JSON existeix. El CSV i l'XML poden indicar-se com arguments; l'exercici 4 accepta `-o RUTA` per al JSON. Si el CSV no té columna ID, l'ID es basa en l'ordre de les files; no reordeneu files antigues abans d'afegir.
+You can also use the startup wrapper:
 
-## Web opcional
+```bash
+bash startup.sh download
+bash startup.sh convert
+bash startup.sh console
+bash startup.sh json
+```
 
-`bash startup.sh web` genera la web local amb l'XML de `data/` a `local-web/index.html`. Es pot obrir directament, sense servidor ni Internet. Opcionalment, `bash startup.sh serve` la regenera i la serveix a http://127.0.0.1:8000. `web/` conté una demostració amb dades fictícies, publicada per GitHub Actions sense llegir `data/`. `bash startup.sh serve-demo` serveix aquesta demostració. Activeu GitHub Pages amb GitHub Actions si cal.
+### Custom input and output paths
 
-## Lliurament i privacitat
+```bash
+python3 src/TA04_2_csv_to_xml.py input.csv output.xml
+python3 src/TA04_3_procesar_xml.py -f output.xml --informe
+python3 src/TA04_4_incidencies.py -f output.xml -o output.json
+```
 
-Els noms interns de les dades tenen prefix TA04. L'enunciat exigeix literalment `incidencies.csv`, `incidencies.xml` i `incidencies.json`: lliureu també aquests tres fitxers amb els noms exactes, sense prefix (la descàrrega separada de dades originals els conté). Si el professor vol els noms exactes dins del ZIP del projecte, podeu indicar-los explícitament en executar els scripts: `python3 src/TA04_2_csv_to_xml.py data/incidencies.csv data/incidencies.xml`; `python3 src/TA04_4_incidencies.py data/incidencies.xml -o data/incidencies.json`. L'exercici 3 també accepta `data/incidencies.xml` com argument.
+## Terminal analytics
 
-No publiqueu dades personals ni el ZIP privat en un repositori públic. `.gitignore` no protegeix fitxers ja versionats ni pujades manuals. Si ja s'han publicat, consulteu el professor sobre com restringir l'accés i gestionar l'historial. El PDF limita l'ús d'IA per a la transformació de dades reals: executeu i comproveu localment la conversió i l'exportació. Feu una còpia del JSON antic abans de sobreescriure'l. Cal aportar les captures amb el nom d'usuari o la foto de perfil, el formulari i full de càlcul, i el material de presentació.
+The terminal interface analyses the XML and displays statistics with formatted tables, ANSI colours and horizontal bar charts.
 
-**Versió pública:** les dades de `data/` són fictícies, exclusivament per provar el projecte. No substituïu aquestes dades per dades reals en GitHub públic.
+```text
+┌──────────────────────────────────────────────────────────┐
+│                 IT INCIDENT ANALYSIS                     │
+├──────────────────────────────────────────────────────────┤
+│  01  Full report                                         │
+│  02  Data quality audit                                  │
+│  03  Executive summary (KPIs)                            │
+│  04  Incident categories                                 │
+│  05  Equipment types                                     │
+│  06  Departments                                         │
+│  07  Top locations                                       │
+│  08  Recurrent equipment incidents                       │
+│  09  Monthly trends                                      │
+│  10  Technician workload                                 │
+│  11  Reload XML data                                     │
+│  12  Website QR code                                     │
+│  13  Open public website (local fallback)                │
+│  14  Export to JSON                                      │
+│  15  Open offline web report                             │
+│  00  Exit                                                │
+└──────────────────────────────────────────────────────────┘
+```
 
-### Web local sense connexió
+The actual terminal labels are in Spanish. The illustration above is an English description of the current menu.
 
-Al menú de `TA04_3_procesar_xml.py`, l'opció 13 prova GitHub Pages i, si no està disponible, obre el panell local. L'opció 15 força el mode local sense consultar Internet. També es pot executar `python src/TA04_3_procesar_xml.py --web-local`. El panell es genera a `local-web/index.html` amb les dades del fitxer XML seleccionat i es pot obrir directament al navegador, sense servidor ni paquets addicionals. El mode local no envia dades a Google Translate; conserva la traducció integrada de les categories i descripcions reconegudes. El QR de GitHub necessita connexió per visitar la pàgina. El generador és al mateix `TA04_3_procesar_xml.py`: les dades es llegeixen de l’XML seleccionat i l’HTML i el CSS es carreguen de les plantilles de `web/`. No es genera cap JSON auxiliar. Per només generar l’HTML, feu servir `python src/TA04_3_procesar_xml.py --generate-web`. Es pot indicar una altra ruta XML amb `-f RUTA`, i marcar dades fictícies amb `--demo`. La URL pública es deriva de l’origen GitHub, si existeix; es pot canviar amb `--url-web URL` o `TA04_URL_WEB`. No publiqueu `local-web/`, que pot contenir dades personals i està exclòs de Git.
+```bash
+# Print all sections without the interactive menu
+python3 src/TA04_3_procesar_xml.py --informe
+
+# Force interactive mode
+python3 src/TA04_3_procesar_xml.py --menu
+```
+
+### Data quality and statistical analysis
+
+| Analysis | What it shows |
+| --- | --- |
+| Data quality | Records read, valid records, repaired text and discarded records |
+| Impact | Total reported affected users, average, median and range |
+| Categories and equipment | Counts, percentages, impact and distribution |
+| Departments and locations | Areas with the largest reported incident volume |
+| Recurrence | Inventory IDs associated with repeated incidents |
+| Time series | Monthly incident distribution |
+| Technicians | Workload and assignment quality |
+
+Text cleaning handles several common forms of encoding corruption and obfuscation. Invalid records, including incidents with future dates, are filtered according to the program's validation rules. Counts are calculated from the selected input file at runtime, not hardcoded in the source.
+
+## JSON export
+
+The fourth exercise is implemented in `TA04_4_incidencies.py`. It can run independently with an XML input. The third exercise imports its shared processing and export functions; keep both Python files together when running the terminal interface.
+
+```mermaid
+flowchart TD
+    A[Read XML] --> B[Process and validate records]
+    B --> C{JSON file exists?}
+    C -->|No| D[Create JSON]
+    C -->|Yes| E{Choose action}
+    E -->|Overwrite| F[Replace existing records]
+    E -->|Append| G[Compare incident IDs]
+    G --> H[Keep existing and add new IDs only]
+    E -->|Cancel| I[Leave file unchanged]
+    D --> J[Save JSON]
+    F --> J
+    H --> J
+```
+
+The export is available directly or through option **14** in the terminal.
+
+```bash
+python3 src/TA04_4_incidencies.py
+# Explicit append mode
+python3 src/TA04_4_incidencies.py --json-mode append
+```
+
+Back up existing JSON files before overwriting. If the CSV does not contain its own stable ID column, IDs are based on row order; do not reorder previous rows before appending new incidents.
+
+## Interactive web dashboard
+
+[**Open the public demonstration →**](https://asixcd1mds.github.io/TA04-g07-ValyaevAlexander-PonziGabriel-ASIXc1D/)
+
+The optional web interface provides interactive charts and filters, including:
+
+| View | Visualisations |
+| --- | --- |
+| Overview | KPI cards, line charts, donut chart, bar charts and data-quality flow |
+| Distribution | Categories, equipment, departments, Pareto analysis and impact distribution |
+| Temporal analysis | Incident trends over time |
+| Cross-analysis | Relationships between incident dimensions |
+| Locations | Location-based incident analysis |
+| Data quality | Cleaning, validation and discarded records |
+| Explorer | Search and inspect individual records |
+
+The dashboard supports language selection, filters, a theme switch and print/PDF functionality. Local and terminal processing retain their respective validation rules, so some counts may differ between the two views.
+
+### Offline mode
+
+Use option **15** to generate and open the local report directly without Internet access. Option **13** checks whether GitHub Pages is accessible and falls back to local generation if necessary.
+
+```bash
+# Generate and open the offline report
+python3 src/TA04_3_procesar_xml.py --web-local
+
+# Generate only; open local-web/index.html manually afterwards
+python3 src/TA04_3_procesar_xml.py --generate-web
+
+# Generate from a different XML file
+python3 src/TA04_3_procesar_xml.py -f path/to/incidencies.xml --web-local
+```
+
+The generated HTML embeds the data read from the selected XML and the CSS from the external template. It does not depend on a separate JSON file, CDN, HTTP server or online translation service for its core functionality.
+
+```mermaid
+flowchart TD
+    A[Option 13: open website] --> B{Public site accessible?}
+    B -->|Yes| C[Open GitHub Pages]
+    B -->|No| D[Generate local report]
+    E[Option 15: offline] --> D
+    F[Selected XML] --> D
+    G[HTML and CSS templates] --> D
+    D --> H[local-web/index.html]
+    H --> I[Open in local browser]
+```
+
+An optional local server is also available:
+
+```bash
+bash startup.sh serve
+```
+
+Open `http://127.0.0.1:8000/`. This server is not required for offline mode.
+
+The public URL can be derived from the GitHub remote or configured with `--url-web URL` or the `TA04_URL_WEB` environment variable.
+
+## GitHub Pages deployment
+
+The workflow at `.github/workflows/pages.yml` publishes the `web/` directory when changes are pushed to `main` or when manually triggered.
+
+```mermaid
+flowchart LR
+    A[Push to main] --> B[GitHub Actions]
+    B --> C[Checkout]
+    C --> D[Configure Pages]
+    D --> E[Upload web artifact]
+    E --> F[Deploy]
+    F --> G[Public website]
+```
+
+In GitHub, select **Settings → Pages → Build and deployment → Source → GitHub Actions**.
+
+The workflow publishes the existing public HTML demonstration. It deliberately does not regenerate the public report from the private XML. Changing the local XML updates the local report on regeneration, not the public demonstration.
+
+## File naming and privacy
+
+The task-prefixed filenames are used by the current code. For individual submission, preserve the names explicitly required by the assignment:
+
+| Repository filename | Classroom filename |
+| --- | --- |
+| `data/TA04_1_incidencies.csv` | `incidencies.csv` |
+| `data/TA04_2_incidencies.xml` | `incidencies.xml` |
+| `data/TA04_4_incidencies.json` | `incidencies.json` |
+
+The public project must contain only synthetic or appropriately anonymised data. Keep real incident files and generated local reports private and submit them through authorised school channels. The assignment restricts AI use for transforming real incident data; run the conversion and analysis locally. Do not send personal incident data to public services.
+
+`.gitignore` is not a substitute for removing sensitive files already tracked or published in Git history. Check the contents of the public repository and its history before publishing.
+
+The actual number of records and statistical results are available through the program and are not fixed in this README.
+
+---
+
+<div align="center">
+
+### Developed by Group 07
+
+**Alexander Valyaev & Gabriel Ponzi**  
+ASIXc1D · Institut Tecnològic de Barcelona · 2026–2027
+
+</div>
