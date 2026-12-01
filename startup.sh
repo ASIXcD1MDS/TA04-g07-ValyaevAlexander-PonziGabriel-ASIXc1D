@@ -39,10 +39,11 @@ args_have_input() {
   return 1
 }
 case "$cmd" in
-  setup) if [[ "${1:-}" == --with-qr ]]; then ensure_qr; fi; echo '[OK] Preparat. Ordres: demo, console, web, serve, test, qr.' ;;
+  setup) if [[ "${1:-}" == --with-qr ]]; then ensure_qr; fi; echo '[OK] Preparat. Ordres: demo, console, web, publish, serve, test, qr.' ;;
   demo) "$P" "$ROOT/src/incidencies.py" -f "$ROOT/demo/incidencies.xml" --generate-web --demo ;;
   console) if args_have_input "$@"; then "$P" "$ROOT/src/incidencies.py" "$@"; else "$P" "$ROOT/src/incidencies.py" -f "$DATA" "$@"; fi ;;
   web) if args_have_input "$@"; then "$P" "$ROOT/src/incidencies.py" --generate-web "$@"; elif [[ "$DATA" == "$ROOT/demo/incidencies.xml" ]]; then "$P" "$ROOT/src/incidencies.py" -f "$DATA" --generate-web --demo "$@"; else "$P" "$ROOT/src/incidencies.py" -f "$DATA" --generate-web "$@"; fi ;;
+  publish) [[ -f "$ROOT/data/incidencies.xml" ]] || { echo "Falta data/incidencies.xml (font de les incidències)." >&2; exit 1; }; "$P" "$ROOT/src/incidencies.py" -f "$ROOT/data/incidencies.xml" --public-web ;;
   serve) echo 'http://127.0.0.1:8000/'; "$P" -m http.server 8000 --bind 127.0.0.1 --directory "$ROOT/web" ;;
   qr) ensure_qr ;;
   legacy-console) ensure_qr; "$P" "$ROOT/src/procesar_xml.py" "${1:-$DATA}" ;;

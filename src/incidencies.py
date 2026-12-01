@@ -891,30 +891,69 @@ def exportar_json(registres, ruta, mode=None):
 
 
 def exportar_web(registres, ruta_html, demo=False):
-    # Escapar "</" perquè cap dada pugui tancar l'etiqueta <script>
-    blob = json.dumps([_per_json(r) for r in registres], ensure_ascii=False).replace("</", "<\\/")
-    plantilla_ruta = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "web", "plantilla.html")
-    if not os.path.exists(plantilla_ruta):
-        sys.exit("Falta plantilla.html: ha d'estar a la mateixa carpeta que incidencies.py.")
-    with open(plantilla_ruta, encoding="utf-8") as f:
-        plantilla = f.read()
-    with open(ruta_html, "w", encoding="utf-8") as f:
-        noms = {pid: {k: v[k] for k in ("ca", "es", "en")} for pid, v in PROBLEMES.items()}
-        f.write(plantilla.replace("/*__DADES__*/[]", blob)
-                .replace("/*__PROBLEMES__*/{}", json.dumps(noms, ensure_ascii=False))
-                .replace("/*__DEMO__*/false", "true" if demo else "false"))
+    """Genera HTML sense dades incrustades i un JSON extern amb les incidències."""
+    plantilla_ruta = ROOT / "web" / "plantilla.html"
+    if not plantilla_ruta.exists():
+        sys.exit("Falta plantilla.html: ha d'estar a la carpeta web/.")
+    plantilla = plantilla_ruta.read_text(encoding="utf-8")
+    noms = {pid: {k: v[k] for k in ("ca", "es", "en")} for pid, v in PROBLEMES.items()}
+    payload = {
+        "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(),
+        "demo": bool(demo), "total": len(registres), "problemes": noms,
+        "data": [_per_json(r) for r in registres],
+    }
+    ruta_html = Path(ruta_html)
+    ruta_html.parent.mkdir(parents=True, exist_ok=True)
+    ruta_json = ruta_html.parent / "incidencies.json"
+    tmp_json = ruta_json.with_suffix(".json.tmp")
+    with tmp_json.open("w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
+        f.write("\n")
+    os.replace(tmp_json, ruta_json)
+
+    plantilla = plantilla.replace("const DADES = /*__DADES__*/[];", "let DADES = []; ")
+    plantilla = plantilla.replace("const PROB = /*__PROBLEMES__*/{};", "let PROB = {}; ")
+    # El carregador es col·loca al principi del script i executa la resta del dashboard
+    # només quan el JSON extern s'ha descarregat correctament.
+    script_open = plantilla.index("<script>") + len("<script>")
+    script_close = plantilla.rindex("</script>")
+    codi = plantilla[script_open:script_close]
+    codi = codi.replace("let DADES = []; ", "").replace("let PROB = {}; ", "")
+    loader = r"""
+let DADES = [];
+let PROB = {};
+(async function carregarDades() {
+  try {
+    const resposta = await fetch("./incidencies.json", { cache: "no-store" });
+    if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
+    const paquet = await resposta.json();
+    if (!Array.isArray(paquet.data)) throw new Error("El JSON no conté una llista d'incidències.");
+    DADES = paquet.data;
+    PROB = paquet.problemes || {};
+""" + codi + r"""
+  } catch (error) {
+    console.error("Error carregant incidencies.json:", error);
+    const missatge = document.createElement("div");
+    missatge.style.cssText = "margin:2rem;padding:1.5rem;border:1px solid #d97706;border-radius:12px;background:#fffbeb;color:#78350f";
+    missatge.textContent = "No s'han pogut carregar les incidències. Comprova que incidencies.json és al costat de l'HTML i torna a desplegar. Detall: " + error.message;
+    document.body.prepend(missatge);
+  }
+})();
+"""
+    plantilla = plantilla[:script_open] + loader + plantilla[script_close:]
+    ruta_html.write_text(plantilla, encoding="utf-8")
     return ruta_html
 
 
-def generar_web(registres, demo=False):
-    # Private reports are deliberately separated from GitHub Pages.
-    carpeta = ROOT / ("web" if demo else "local-web")
+def generar_web(registres, demo=False, publica=False):
+    # La sortida real continua sent privada tret que s'indiqui --public-web.
+    carpeta = ROOT / "web" if (demo or publica) else ROOT / "local-web"
     carpeta.mkdir(parents=True, exist_ok=True)
-    if not demo:
+    if not demo and (ROOT / "web/style.css").resolve() != (carpeta / "style.css").resolve():
         shutil.copyfile(ROOT / "web/style.css", carpeta / "style.css")
     for nom in ("index.html", "informe.html"):
         exportar_web(registres, carpeta / nom, demo=demo)
-    print(f"Panell generat: {carpeta / 'index.html'}")
+    print(f"Panell generat: {carpeta / 'index.html'} ({len(registres)} incidències)")
     return carpeta / "informe.html"
 
 
@@ -1067,7 +1106,8 @@ def main():
     ap.add_argument("--csv", metavar="FITXER", help="exportar les dades netes a CSV")
     ap.add_argument("--json", metavar="FITXER", help="exportar a JSON")
     ap.add_argument("--json-mode", choices=["overwrite", "append"], help="mode explícit per automatitzar l’exportació")
-    ap.add_argument("--generate-web", action="store_true", help="regenerar els dos HTML sense obrir el navegador")
+    ap.add_argument("--generate-web", action="store_true", help="generar el panell local sense obrir el navegador")
+    ap.add_argument("--public-web", action="store_true", help="generar el panell públic a web/ amb dades externes JSON")
     ap.add_argument("--demo", action="store_true", help="marcar la web com a demostració sintètica")
     ap.add_argument("--web", action="store_true", help="generar el panell web informe.html i obrir-lo")
     ap.add_argument("--sense-colors", action="store_true", help="sortida sense colors ANSI")
@@ -1106,12 +1146,14 @@ def main():
             sys.exit(f"Error JSON: {e}")
     if args.generate_web:
         generar_web(registres, demo=args.demo)
+    if args.public_web:
+        generar_web(registres, publica=True)
     if args.web:
         obrir_web(registres)
     if args.id:
         r = next((r for r in registres if r["id"] == args.id), None)
         mostrar_incidencia(r) if r else print(f"No existeix la incidència #{args.id}.")
-    if args.csv or args.json or args.web or args.id or args.generate_web:
+    if args.csv or args.json or args.web or args.id or args.generate_web or args.public_web:
         return
 
     # Sense cap opció i en un terminal: menú interactiu
