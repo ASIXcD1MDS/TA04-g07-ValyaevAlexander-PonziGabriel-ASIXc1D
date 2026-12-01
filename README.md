@@ -91,7 +91,8 @@ TA04-g07-ValyaevAlexander-PonziGabriel-ASIXc1D/
 ├── .gitignore
 ├── README.md
 ├── requirements.txt
-└── startup.sh
+├── startup.py
+└── startup.sh (optional Bash wrapper)
 ```
 
 `local-web/` and `.venv/` are generated when needed and are not part of the source tree. No separate dashboard Python script or dashboard JSON file is required.
@@ -109,7 +110,7 @@ The XML document uses a root element containing repeated incident elements. Each
 ### Requirements
 
 - Python 3.10 or later.
-- Bash for `startup.sh` (Linux, macOS, or Git Bash / WSL on Windows).
+- No Bash, WSL or administrator rights are needed. `startup.py` runs on Windows, Linux and macOS.
 - A browser for the optional web report.
 - Internet access only for downloading data, installing missing external dependencies, or visiting the public website.
 
@@ -118,16 +119,16 @@ The CSV-to-XML converter, terminal analysis, JSON export and offline web generat
 ```bash
 git clone https://github.com/ASIXcD1MDS/TA04-g07-ValyaevAlexander-PonziGabriel-ASIXc1D.git
 cd TA04-g07-ValyaevAlexander-PonziGabriel-ASIXc1D
-bash startup.sh setup
+python startup.py setup
 ```
 
 To prepare all optional dependencies when connected to the Internet:
 
 ```bash
-bash startup.sh setup --all
+python startup.py setup --all
 ```
 
-Missing dependencies are handled through the dependency checker and startup script using a virtual environment when necessary. Do not install packages globally just to run the core exercises.
+`python startup.py` (or `python startup.py setup`) checks all listed packages and installs only missing or outdated ones. For a minimal setup use `python startup.py setup --core`; for QR only use `python startup.py setup --with-qr`. Running scripts directly also triggers `startup.py deps` automatically when a dependency is missing. The QR option in the interactive menu installs `qrcode` when needed and displays the QR without closing the menu. A project `.venv` is created only if installation is needed and no virtual environment is active; an existing active virtual environment is respected. Use `python3` on Linux/macOS if `python` is unavailable, or `py` on Windows if needed. Internet and a working Python installation with `venv`/`pip` are required for new packages. `bash startup.sh` remains an optional compatibility wrapper.
 
 ### Run the exercises
 
@@ -150,10 +151,10 @@ python3 src/TA04_4_incidencies.py
 You can also use the startup wrapper:
 
 ```bash
-bash startup.sh download
-bash startup.sh convert
-bash startup.sh console
-bash startup.sh json
+python startup.py download
+python startup.py convert
+python startup.py console
+python startup.py json
 ```
 
 ### Custom input and output paths
@@ -304,7 +305,7 @@ flowchart TD
 An optional local server is also available:
 
 ```bash
-bash startup.sh serve
+python startup.py serve
 ```
 
 Open `http://127.0.0.1:8000/`. This server is not required for offline mode.

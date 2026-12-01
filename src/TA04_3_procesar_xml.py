@@ -45,6 +45,7 @@ from urllib.parse import urlparse
 import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
 from pathlib import Path
+from check_dependencies import faltantes, preparar
 from TA04_4_incidencies import (procesar_xml, localizar_xml,
     es_inventario_valido_reincidencia, HOY)
 
@@ -503,7 +504,7 @@ def informe_completo(res, agg):
 # ----------------------------------------------------------------------------
 def generar_matriz_qr(url):
     """Devuelve la matriz del QR (lista de listas de bool, True = módulo oscuro).
-    Requiere la librería 'qrcode':  pip install qrcode"""
+    Requiere la librería 'qrcode', gestionada por startup.py"""
     import qrcode  # import perezoso: el resto del programa funciona sin ella
     qr = qrcode.QRCode(
         error_correction=qrcode.constants.ERROR_CORRECT_L,
@@ -550,24 +551,23 @@ def mostrar_qr(url=None):
     """Muestra en consola el código QR de la web del proyecto."""
     url = url or obtener_url_web()
     try:
+        if faltantes(('qrcode',)):
+            python = preparar('qrcode')
+            # Un proceso limpio usa las dependencias recién instaladas sin cerrar el menú.
+            subprocess.run([str(python), str(Path(__file__).resolve()),
+                            '--qr', '--url-web', url], check=True)
+            return True
         matriz = generar_matriz_qr(url)
-    except ImportError:
-        print("Falta qrcode. Ejecutando startup.sh...")
-        try:
-            subprocess.run(["bash", str(RAIZ_PROYECTO / "startup.sh"),
-                            "qr-display"], check=True)
-        except (OSError, subprocess.CalledProcessError) as err:
-            print(f"No se pudo preparar el QR: {err}")
-        return
     except Exception as err:
         print(f"\n  {ROJO}[-] No se pudo generar el QR: {err}{RESET}")
-        return
+        return False
 
     lineas = renderizar_qr(matriz)
     print(f"\n  {NEGRITA}{CIAN}CÓDIGO QR DE LA WEB DEL PROYECTO{RESET}\n")
     for ln in lineas:
         print(f"      {ln}")
     print(f"\n  {GRIS}Escanéalo con el móvil  ->  {url}{RESET}")
+    return True
 
 
 def abrir_qr(*_):
@@ -1310,8 +1310,7 @@ def main():
     if args.url_web:
         os.environ["TA04_URL_WEB"] = args.url_web
     if args.qr:
-        mostrar_qr()
-        return 0
+        return 0 if mostrar_qr() else 1
     try:
         ruta = localizar_xml(args.fitxer or args.xml)
         if args.web_local:

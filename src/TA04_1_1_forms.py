@@ -9,7 +9,7 @@ respuestas de texto libre se escriben en otros idiomas, en otras bases numérica
 probar la robustez del tratamiento de datos posterior.
 
 Instalación:
-    pip install requests faker
+    python startup.py deps requests faker  # desde la raíz; también se instalan al ejecutar
 
 Uso:
     python TA04_1_1_forms.py -n 250 URL1 URL2 URL3 URL4    # 250 por formulario
