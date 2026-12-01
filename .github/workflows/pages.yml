@@ -24,10 +24,20 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
+      - name: Prepare static site
+        env:
+          PUBLIC_DATA_APPROVED: ${{ vars.PUBLIC_DATA_APPROVED }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/incident-site/data"
+          cp web/index.html "$RUNNER_TEMP/incident-site/"
+          if [ "$PUBLIC_DATA_APPROVED" = "true" ]; then
+            cp data/TA04_2_incidencies.xml data/TA04_4_incidencies.json "$RUNNER_TEMP/incident-site/data/"
+          fi
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./web
+          path: ${{ runner.temp }}/incident-site
 
   deploy:
     environment:
